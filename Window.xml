@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Frame name="ForeverAssistantWindow" parent="UIParent" frameStrata="DIALOG"
            hidden="true" protected="false">
-        <Size x="480" y="440"/>
+        <Size x="540" y="578"/>
         <Anchors>
             <Anchor point="CENTER"/>
         </Anchors>
@@ -29,51 +29,71 @@
                         <Anchor point="TOPLEFT" x="16" y="-101"/>
                     </Anchors>
                 </FontString>
-                <FontString parentKey="BagRow1" inherits="GameFontHighlight" justifyH="LEFT"
-                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT"
+                            text="Suche in gespeicherten Ständen: /foreverassistant suche Name oder #ID">
                     <Anchors>
                         <Anchor point="TOPLEFT" x="16" y="-166"/>
                     </Anchors>
                 </FontString>
+                <FontString parentKey="InventoryStatus" inherits="GameFontHighlightSmall" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2">
+                    <Size x="508" y="27"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-190"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="InventoryTitle" inherits="GameFontNormal" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" bytes="0">
+                    <Size x="508" y="36"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-225"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow1" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="508" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-276"/>
+                    </Anchors>
+                </FontString>
                 <FontString parentKey="BagRow2" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                    <Size x="508" y="28"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-197"/>
+                        <Anchor point="TOPLEFT" x="16" y="-307"/>
                     </Anchors>
                 </FontString>
                 <FontString parentKey="BagRow3" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                    <Size x="508" y="28"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-228"/>
+                        <Anchor point="TOPLEFT" x="16" y="-338"/>
                     </Anchors>
                 </FontString>
                 <FontString parentKey="BagRow4" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                    <Size x="508" y="28"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-259"/>
+                        <Anchor point="TOPLEFT" x="16" y="-369"/>
                     </Anchors>
                 </FontString>
                 <FontString parentKey="BagRow5" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                    <Size x="508" y="28"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-290"/>
+                        <Anchor point="TOPLEFT" x="16" y="-400"/>
                     </Anchors>
                 </FontString>
                 <FontString parentKey="BagRow6" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="448" y="28"/>
+                    <Size x="508" y="28"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-321"/>
+                        <Anchor point="TOPLEFT" x="16" y="-431"/>
                     </Anchors>
                 </FontString>
                 <FontString parentKey="BagPage" inherits="GameFontHighlight">
                     <Anchors>
-                        <Anchor point="BOTTOM" x="0" y="75"/>
+                        <Anchor point="BOTTOM" x="0" y="93"/>
                     </Anchors>
                 </FontString>
             </Layer>
@@ -82,7 +102,7 @@
             <Frame parentKey="Help" hidden="true" protected="false">
                 <Size x="328" y="22"/>
                 <Anchors>
-                    <Anchor point="TOPLEFT" x="16" y="-138"/>
+                    <Anchor point="BOTTOMLEFT" x="16" y="42"/>
                 </Anchors>
                 <Layers>
                     <Layer level="ARTWORK">
@@ -94,10 +114,54 @@
                     </Layer>
                 </Layers>
             </Frame>
+            <Button text="Live" protected="false">
+                <Size x="104" y="26"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="16" y="-132"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.ShowLiveInventory()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Stand speichern" protected="false">
+                <Size x="122" y="26"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="133" y="-132"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.SaveInventory()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Charakter wechseln" protected="false">
+                <Size x="143" y="26"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="263" y="-132"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.NextInventoryCharacter()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Gesamt" protected="false">
+                <Size x="106" y="26"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="418" y="-132"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.ShowInventoryTotals()</OnClick>
+                </Scripts>
+            </Button>
             <Button text="Zurück" protected="false">
                 <Size x="110" y="26"/>
                 <Anchors>
-                    <Anchor point="BOTTOMLEFT" x="16" y="62"/>
+                    <Anchor point="BOTTOMLEFT" x="16" y="80"/>
                 </Anchors>
                 <NormalFont style="GameFontNormal"/>
                 <HighlightFont style="GameFontHighlight"/>
@@ -108,7 +172,7 @@
             <Button text="Weiter" protected="false">
                 <Size x="110" y="26"/>
                 <Anchors>
-                    <Anchor point="BOTTOMRIGHT" x="-16" y="62"/>
+                    <Anchor point="BOTTOMRIGHT" x="-16" y="80"/>
                 </Anchors>
                 <NormalFont style="GameFontNormal"/>
                 <HighlightFont style="GameFontHighlight"/>

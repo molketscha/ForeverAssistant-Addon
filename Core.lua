@@ -1,7 +1,10 @@
-local addonName = ...
+local addonName, addon = ...
+local inventory = addon.inventory
 local schemaVersion = 1
 local window
 local bagRows, bagPage
+local selectedCharacter, selectedRegion
+local view, search = "live", ""
 local rowsPerPage = 6
 
 local function getSettings()
@@ -81,7 +84,7 @@ local function readFreeSlots(bag, capacity)
     return free
 end
 
-local function readItem(bag, slot)
+local function readItem(bag, slot, includeID)
     local item = C_Container.GetContainerItemInfo(bag, slot)
     if not readableTable(item) or canaccesstable(item) ~= true then
         return nil
@@ -90,18 +93,24 @@ local function readItem(bag, slot)
     local name = readableValue("string", item.itemName)
     local count = readableValue("number", item.stackCount)
     if name and name ~= "" and wholeNumber(count, 1, math.huge) then
-        local plainName = name:gsub("|", "||"):gsub("%c", " ")
-        return ("%d × %s"):format(count, plainName)
+        if includeID then
+            local id = readableValue("number", item.itemID)
+            if not inventory.isInteger(id, 1) then return nil end
+            return name, count, id
+        end
+        return name, count
     end
 end
 
-local function readBagRows()
+local function scanBags(visit, includeID)
     local bags = Enum and Enum.BagIndex
-    if not bags or bags.Backpack ~= 0 or bags.Bag_4 ~= 4 then
-        return { "Tascheninhalt nicht verfügbar." }
+    if not bags or bags.Backpack ~= 0 or bags.Bag_4 ~= 4
+        or type(issecretvalue) ~= "function" or type(issecrettable) ~= "function"
+        or type(canaccesstable) ~= "function" or type(C_Container) ~= "table" then
+        visit(nil)
+        return
     end
 
-    local rows = {}
     for bag = bags.Backpack, bags.Bag_4 do
         local label = bag == bags.Backpack and "Rucksack" or ("Tasche %d"):format(bag)
         local ok, capacity = pcall(function()
@@ -109,26 +118,98 @@ local function readBagRows()
         end)
 
         if not ok or not wholeNumber(capacity, bag == bags.Backpack and 1 or 0, math.huge) then
-            rows[#rows + 1] = label .. " · nicht verfügbar"
+            visit(label)
         elseif capacity > 0 then
             local checked, free = pcall(readFreeSlots, bag, capacity)
             if not checked or not free then
-                rows[#rows + 1] = label .. " · nicht verfügbar"
+                visit(label)
             else
                 for slot = 1, capacity do
                     if not free[slot] then
-                        local read, item = pcall(readItem, bag, slot)
-                        rows[#rows + 1] = ("%s, Platz %d · %s"):format(
-                            label, slot, read and item or "nicht verfügbar")
+                        local read, name, count, id = pcall(readItem, bag, slot, includeID)
+                        if read then
+                            visit(label, slot, name, count, id)
+                        else
+                            visit(label, slot)
+                        end
                     end
                 end
             end
         end
     end
+end
+
+local function readBagRows()
+    local rows = {}
+    scanBags(function(label, slot, name, count)
+        if not label then
+            rows[#rows + 1] = "Tascheninhalt nicht verfügbar."
+        elseif not slot then
+            rows[#rows + 1] = label .. " · nicht verfügbar"
+        else
+            local detail = name and ("%.0f × %s"):format(count, inventory.plainText(name)) or "nicht verfügbar"
+            rows[#rows + 1] = ("%s, Platz %d · %s"):format(label, slot, detail)
+        end
+    end)
     if #rows == 0 then
         rows[1] = "Rucksack und Taschen sind leer."
     end
     return rows
+end
+
+local function readRegion()
+    local region = readableValue("number", GetCurrentRegion())
+    return inventory.isInteger(region, 1) and region or nil
+end
+
+local function readTimestamp()
+    local epoch = readableValue("number", GetServerTime())
+    if not inventory.isInteger(epoch, 1) then return nil end
+    local calendar = C_DateAndTime.GetCalendarTimeFromEpoch(epoch)
+    if not readableTable(calendar) or canaccesstable(calendar) ~= true then return nil end
+
+    local year = readableValue("number", calendar.year)
+    local month = readableValue("number", calendar.month)
+    local day = readableValue("number", calendar.monthDay)
+    local hour = readableValue("number", calendar.hour)
+    local minute = readableValue("number", calendar.minute)
+    local stamp = inventory.calendarStamp(year, month, day, hour, minute)
+    if stamp then return epoch, stamp end
+end
+
+local function captureInventory()
+    local region = readRegion()
+    local guid = readableValue("string", UnitGUID("player"))
+    local name = readableValue("string", UnitName("player"))
+    local realm = readableValue("string", GetRealmName())
+    if not region or not inventory.isPlayerGUID(guid) or not name or name == ""
+        or not realm or realm == "" then
+        return nil
+    end
+
+    local items, complete = {}, true
+    scanBags(function(_, _, itemName, count, id)
+        if not itemName or not inventory.isInteger(count, 1) then
+            complete = false
+            return
+        end
+        local previous = items[id]
+        local total = (previous and previous.count or 0) + count
+        if not inventory.isInteger(total, 1) then
+            complete = false
+            return
+        end
+        local label = previous and previous.name < itemName and previous.name or itemName
+        items[id] = { name = label, count = total }
+    end, true)
+    if not complete then return nil end
+
+    local epoch, stamp = readTimestamp()
+    if epoch and inventory.save(region, guid, {
+        name = name, realm = realm, epoch = epoch, stamp = stamp, items = items
+    }) then
+        return region, guid
+    end
 end
 
 local function renderBagPage()
@@ -137,6 +218,58 @@ local function renderBagPage()
         window["BagRow" .. (offset + 1)]:SetText(bagRows[first + offset] or "")
     end
     window.BagPage:SetText(("%d / %d"):format(bagPage, math.ceil(#bagRows / rowsPerPage)))
+end
+
+local function showRows(title, rows)
+    bagRows, bagPage = rows, 1
+    window.InventoryTitle:SetText(title)
+    renderBagPage()
+end
+
+local function renderSaved(mode, advance)
+    if not selectedRegion then
+        local checked, region = pcall(readRegion)
+        selectedRegion = checked and region or nil
+    end
+    view = mode
+    local characters = inventory.characters(selectedRegion)
+    if not characters then
+        showRows("Gespeicherte Taschenbestände", { "Bestandsspeicher oder Spielregion nicht verfügbar." })
+        return
+    end
+    if #characters == 0 then
+        showRows("Gespeicherte Taschenbestände", { "Für diese Spielregion wurde noch kein Stand erfasst." })
+        return
+    end
+
+    local items, title
+    if mode == "total" then
+        local oldest, newest
+        items, oldest, newest = inventory.totals(characters)
+        title = ("Gespeicherte Summe · %d Charaktere"):format(#characters)
+        if items then
+            local dates = oldest.stamp == newest.stamp and newest.stamp or oldest.stamp .. " bis " .. newest.stamp
+            title = title .. "\nErfasst: " .. dates
+        end
+    else
+        local index = 1
+        for i, character in ipairs(characters) do
+            if character.guid == selectedCharacter then
+                index = advance and i % #characters + 1 or i
+                break
+            end
+        end
+        local character = characters[index]
+        selectedCharacter = character.guid
+        local snapshot = character.snapshot
+        items = snapshot.items
+        title = ("%d/%d · %s (%s)\nErfasst: %s"):format(index, #characters,
+            inventory.plainText(snapshot.name), inventory.plainText(snapshot.realm), snapshot.stamp)
+    end
+    if search ~= "" then
+        title = title .. " · Suche aktiv"
+    end
+    showRows(title, items and inventory.rows(items, search) or { "Gesamtsumme nicht verfügbar." })
 end
 
 local function updateOverview()
@@ -175,15 +308,38 @@ local function openWindow()
     local settings = getSettings()
     showHelp(not settings or settings.showHelp ~= false)
     updateOverview()
-    if type(issecretvalue) == "function" and type(issecrettable) == "function"
-        and type(canaccesstable) == "function" and type(C_Container) == "table" then
-        bagRows = readBagRows()
-    else
-        bagRows = { "Tascheninhalt nicht verfügbar." }
-    end
-    bagPage = 1
-    renderBagPage()
+    view, search = "live", ""
+    selectedCharacter, selectedRegion = nil, nil
+    window.InventoryStatus:SetText("")
+    showRows("Aktueller Tascheninhalt", readBagRows())
     window:Show()
+end
+
+local function handleSlash(...)
+    if InCombatLockdown() then return end
+    if select("#", ...) == 0 then
+        openWindow()
+        return
+    end
+    local text = readableValue("string", ...)
+    if not text then return end
+    if text == "" then
+        openWindow()
+    elseif #text <= 192 then
+        local command, query = text:match("^(%S+)%s*(.*)$")
+        if command == "suche" then
+            if not bagRows then
+                local settings = getSettings()
+                showHelp(not settings or settings.showHelp ~= false)
+                window.Character:SetText("Aktuelle Charakterübersicht über „Live“")
+                window.BagUsage:SetText("")
+                window.InventoryStatus:SetText("")
+                window:Show()
+            end
+            search = inventory.query(query)
+            renderSaved(view == "character" and view or "total")
+        end
+    end
 end
 
 local function setHelpVisible(visible)
@@ -216,7 +372,7 @@ function ForeverAssistantUI.OnEvent(frame, event, loadedAddon)
 
     frame:UnregisterEvent("ADDON_LOADED")
     SLASH_FOREVERASSISTANT1 = "/foreverassistant"
-    SlashCmdList.FOREVERASSISTANT = openWindow
+    SlashCmdList.FOREVERASSISTANT = handleSlash
 end
 
 function ForeverAssistantUI.ShowHelp()
@@ -230,10 +386,14 @@ end
 function ForeverAssistantUI.Close()
     if not InCombatLockdown() then
         bagRows, bagPage = nil, nil
+        selectedCharacter, selectedRegion = nil, nil
+        search, view = "", "live"
         for index = 1, rowsPerPage do
             window["BagRow" .. index]:SetText("")
         end
         window.BagPage:SetText("")
+        window.InventoryTitle:SetText("")
+        window.InventoryStatus:SetText("")
         window:Hide()
     end
 end
@@ -254,4 +414,29 @@ end
 
 function ForeverAssistantUI.NextBagPage()
     changeBagPage(1)
+end
+
+function ForeverAssistantUI.ShowLiveInventory()
+    openWindow()
+end
+
+function ForeverAssistantUI.SaveInventory()
+    if InCombatLockdown() or not bagRows then return end
+    local checked, region, guid = pcall(captureInventory)
+    if checked and region then
+        selectedRegion, selectedCharacter = region, guid
+        search = ""
+        renderSaved("character")
+        window.InventoryStatus:SetText("Vollständiger Taschenstand übernommen.")
+    else
+        window.InventoryStatus:SetText("Erfassung unvollständig oder Speicher gesperrt. Letzter Stand bleibt erhalten.")
+    end
+end
+
+function ForeverAssistantUI.ShowInventoryTotals()
+    if not InCombatLockdown() and bagRows then renderSaved("total") end
+end
+
+function ForeverAssistantUI.NextInventoryCharacter()
+    if not InCombatLockdown() and bagRows then renderSaved("character", view == "character") end
 end
