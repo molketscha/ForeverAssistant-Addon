@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Frame name="ForeverAssistantWindow" parent="UIParent" frameStrata="DIALOG"
            hidden="true" protected="false">
-        <Size x="360" y="216"/>
+        <Size x="480" y="440"/>
         <Anchors>
             <Anchor point="CENTER"/>
         </Anchors>
@@ -29,6 +29,53 @@
                         <Anchor point="TOPLEFT" x="16" y="-101"/>
                     </Anchors>
                 </FontString>
+                <FontString parentKey="BagRow1" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-166"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow2" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-197"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow3" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-228"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow4" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-259"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow5" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-290"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagRow6" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="448" y="28"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-321"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagPage" inherits="GameFontHighlight">
+                    <Anchors>
+                        <Anchor point="BOTTOM" x="0" y="75"/>
+                    </Anchors>
+                </FontString>
             </Layer>
         </Layers>
         <Frames>
@@ -47,6 +94,28 @@
                     </Layer>
                 </Layers>
             </Frame>
+            <Button text="Zurück" protected="false">
+                <Size x="110" y="26"/>
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" x="16" y="62"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.PreviousBagPage()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Weiter" protected="false">
+                <Size x="110" y="26"/>
+                <Anchors>
+                    <Anchor point="BOTTOMRIGHT" x="-16" y="62"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.NextBagPage()</OnClick>
+                </Scripts>
+            </Button>
             <Button text="Hinweis anzeigen" protected="false">
                 <Size x="146" y="26"/>
                 <Anchors>

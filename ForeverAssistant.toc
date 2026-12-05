@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: ForeverAssistant
-## Notes: Charakterübersicht und Taschenplätze für World of Warcraft: Forever.
-## Version: 0.1.0-dev.2
+## Notes: Charakterübersicht und Tascheninhalt für World of Warcraft: Forever.
+## Version: 0.1.0-dev.3
 ## SavedVariables: ForeverAssistantSettings
 
 Core.lua
