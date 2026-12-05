@@ -1,0 +1,77 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Frame name="ForeverAssistantWindow" parent="UIParent" frameStrata="DIALOG"
+           hidden="true" protected="false">
+        <Size x="360" y="156"/>
+        <Anchors>
+            <Anchor point="CENTER"/>
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture setAllPoints="true">
+                    <Color r="0.08" g="0.09" b="0.12" a="0.98"/>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <FontString inherits="GameFontNormalLarge" text="ForeverAssistant">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-16"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame parentKey="Help" hidden="true" protected="false">
+                <Size x="328" y="22"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="16" y="-53"/>
+                </Anchors>
+                <Layers>
+                    <Layer level="ARTWORK">
+                        <FontString inherits="GameFontHighlight" text="Die Hinweisanzeige ist eine lokale Einstellung.">
+                            <Anchors>
+                                <Anchor point="LEFT"/>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+            </Frame>
+            <Button text="Hinweis anzeigen" protected="false">
+                <Size x="146" y="26"/>
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" x="16" y="16"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.ShowHelp()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Hinweis ausblenden" protected="false">
+                <Size x="158" y="26"/>
+                <Anchors>
+                    <Anchor point="BOTTOMRIGHT" x="-16" y="16"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.HideHelp()</OnClick>
+                </Scripts>
+            </Button>
+            <Button text="Schließen" protected="false">
+                <Size x="80" y="24"/>
+                <Anchors>
+                    <Anchor point="TOPRIGHT" x="-16" y="-12"/>
+                </Anchors>
+                <NormalFont style="GameFontNormal"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <Scripts>
+                    <OnClick>ForeverAssistantUI.Close()</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnLoad>ForeverAssistantUI.OnLoad(self)</OnLoad>
+            <OnEvent>ForeverAssistantUI.OnEvent(self, event, ...)</OnEvent>
+        </Scripts>
+    </Frame>
+</Ui>
