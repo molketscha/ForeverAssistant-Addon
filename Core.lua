@@ -18,6 +18,67 @@ local function showHelp(visible)
     end
 end
 
+local function readableValue(expectedType, ...)
+    if select("#", ...) == 0 then
+        return nil
+    end
+
+    local value = ...
+    local checked, secret = pcall(issecretvalue, value)
+    if checked and secret == false and type(value) == expectedType then
+        return value
+    end
+end
+
+local function readBagUsage()
+    local total, occupied = 0, 0
+    for bag = Enum.BagIndex.Backpack, Enum.BagIndex.Bag_4 do
+        local slots = readableValue("number", C_Container.GetContainerNumSlots(bag))
+        if not slots or slots < 0 or slots % 1 ~= 0 then
+            return nil
+        end
+        if bag == Enum.BagIndex.Backpack and slots == 0 then
+            return nil
+        end
+        if slots > 0 then
+            local free = readableValue("number", C_Container.GetContainerNumFreeSlots(bag))
+            if not free or free < 0 or free > slots or free % 1 ~= 0 then
+                return nil
+            end
+            total = total + slots
+            occupied = occupied + slots - free
+        end
+    end
+    return occupied, total
+end
+
+local function updateOverview()
+    local characterText = "Charakterdaten nicht verfügbar"
+    local bagsText = "Taschenplätze nicht verfügbar"
+
+    if type(issecretvalue) == "function" then
+        local name = readableValue("string", UnitName("player"))
+        local class = readableValue("string", UnitClass("player"))
+        local level = readableValue("number", UnitLevel("player"))
+        local levelText = "Stufe nicht verfügbar"
+        if level and level >= 1 and level % 1 == 0 then
+            levelText = ("Stufe %d"):format(level)
+        end
+        characterText = ("%s\n%s · %s"):format(
+            name and name ~= "" and name or "Name nicht verfügbar",
+            class and class ~= "" and class or "Klasse nicht verfügbar",
+            levelText)
+
+        local occupied, total = readBagUsage()
+        if occupied then
+            bagsText = ("Taschenplätze: %d / %d belegt"):format(occupied, total)
+        end
+    end
+
+    window.Character:SetText(characterText)
+    window.BagUsage:SetText(bagsText)
+end
+
 local function openWindow()
     if InCombatLockdown() then
         return
@@ -25,6 +86,7 @@ local function openWindow()
 
     local settings = getSettings()
     showHelp(not settings or settings.showHelp ~= false)
+    updateOverview()
     window:Show()
 end
 

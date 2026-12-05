@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Frame name="ForeverAssistantWindow" parent="UIParent" frameStrata="DIALOG"
            hidden="true" protected="false">
-        <Size x="360" y="156"/>
+        <Size x="360" y="216"/>
         <Anchors>
             <Anchor point="CENTER"/>
         </Anchors>
@@ -17,13 +17,25 @@
                         <Anchor point="TOPLEFT" x="16" y="-16"/>
                     </Anchors>
                 </FontString>
+                <FontString parentKey="Character" inherits="GameFontHighlight" justifyH="LEFT"
+                            maxLines="2">
+                    <Size x="328" y="40"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-48"/>
+                    </Anchors>
+                </FontString>
+                <FontString parentKey="BagUsage" inherits="GameFontHighlight">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-101"/>
+                    </Anchors>
+                </FontString>
             </Layer>
         </Layers>
         <Frames>
             <Frame parentKey="Help" hidden="true" protected="false">
                 <Size x="328" y="22"/>
                 <Anchors>
-                    <Anchor point="TOPLEFT" x="16" y="-53"/>
+                    <Anchor point="TOPLEFT" x="16" y="-138"/>
                 </Anchors>
                 <Layers>
                     <Layer level="ARTWORK">

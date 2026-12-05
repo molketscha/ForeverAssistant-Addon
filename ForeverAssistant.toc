@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: ForeverAssistant
-## Notes: Lokales Grundgerüst für World of Warcraft: Forever.
-## Version: 0.1.0-dev.1
+## Notes: Charakterübersicht und Taschenplätze für World of Warcraft: Forever.
+## Version: 0.1.0-dev.2
 ## SavedVariables: ForeverAssistantSettings
 
 Core.lua
