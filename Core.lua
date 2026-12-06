@@ -6,6 +6,24 @@ local bagRows, bagPage
 local selectedCharacter, selectedRegion
 local view, search = "live", ""
 local rowsPerPage = 6
+local captureErrors = {
+    I01 = "Spielregion nicht verfügbar",
+    I02 = "Charakterschlüssel nicht verfügbar",
+    I03 = "Charaktername nicht verfügbar",
+    I04 = "Realmbezeichnung nicht verfügbar",
+    B01 = "Taschenschnittstelle oder Schutzprüfung fehlt",
+    B02 = "Taschenkapazität nicht verfügbar",
+    B03 = "Freiplatzanzahl nicht verfügbar",
+    B04 = "Leerplatzliste fehlt oder ist widersprüchlich",
+    B05 = "Gegenstandsangaben nicht verfügbar",
+    B06 = "Gegenstands-Basis-ID nicht verfügbar",
+    T01 = "Serverzeit nicht verfügbar",
+    T02 = "Kalenderzeit nicht verfügbar",
+    S01 = "Bestandsspeicher nicht lesbar oder unbekanntes Schema",
+    S02 = "Neuer Taschenstand ungültig",
+    S03 = "Zeitpunkt liegt vor dem gespeicherten Stand",
+    X01 = "Interner Erfassungsfehler"
+}
 
 local function getSettings()
     local settings = ForeverAssistantSettings
@@ -33,6 +51,11 @@ local function readableValue(expectedType, ...)
     if checked and secret == false and type(value) == expectedType then
         return value
     end
+end
+
+local function captureValue(expectedType, read, ...)
+    local checked, value = pcall(read, ...)
+    if checked then return readableValue(expectedType, value) end
 end
 
 local function readBagUsage()
@@ -66,9 +89,10 @@ local function readableTable(value)
 end
 
 local function readFreeSlots(bag, capacity)
-    local count = readableValue("number", C_Container.GetContainerNumFreeSlots(bag))
+    local count = captureValue("number", C_Container.GetContainerNumFreeSlots, bag)
+    if not wholeNumber(count, 0, capacity) then return nil, "B03" end
     local values = C_Container.GetContainerFreeSlots(bag)
-    if not wholeNumber(count, 0, capacity) or not readableTable(values)
+    if not readableTable(values)
         or canaccesstable(values) ~= true or readableValue("number", #values) ~= count then
         return nil
     end
@@ -95,7 +119,7 @@ local function readItem(bag, slot, includeID)
     if name and name ~= "" and wholeNumber(count, 1, math.huge) then
         if includeID then
             local id = readableValue("number", item.itemID)
-            if not inventory.isInteger(id, 1) then return nil end
+            if not inventory.isInteger(id, 1) then return nil, nil, nil, "B06" end
             return name, count, id
         end
         return name, count
@@ -107,7 +131,7 @@ local function scanBags(visit, includeID)
     if not bags or bags.Backpack ~= 0 or bags.Bag_4 ~= 4
         or type(issecretvalue) ~= "function" or type(issecrettable) ~= "function"
         or type(canaccesstable) ~= "function" or type(C_Container) ~= "table" then
-        visit(nil)
+        visit(nil, nil, nil, nil, nil, "B01")
         return
     end
 
@@ -118,19 +142,19 @@ local function scanBags(visit, includeID)
         end)
 
         if not ok or not wholeNumber(capacity, bag == bags.Backpack and 1 or 0, math.huge) then
-            visit(label)
+            visit(label, nil, nil, nil, nil, "B02")
         elseif capacity > 0 then
-            local checked, free = pcall(readFreeSlots, bag, capacity)
+            local checked, free, failure = pcall(readFreeSlots, bag, capacity)
             if not checked or not free then
-                visit(label)
+                visit(label, nil, nil, nil, nil, failure or "B04")
             else
                 for slot = 1, capacity do
                     if not free[slot] then
-                        local read, name, count, id = pcall(readItem, bag, slot, includeID)
-                        if read then
+                        local read, name, count, id, reason = pcall(readItem, bag, slot, includeID)
+                        if read and name then
                             visit(label, slot, name, count, id)
                         else
-                            visit(label, slot)
+                            visit(label, slot, nil, nil, nil, reason or "B05")
                         end
                     end
                 end
@@ -162,9 +186,7 @@ local function readRegion()
     return inventory.isInteger(region, 1) and region or nil
 end
 
-local function readTimestamp()
-    local epoch = readableValue("number", GetServerTime())
-    if not inventory.isInteger(epoch, 1) then return nil end
+local function readCalendarStamp(epoch)
     local calendar = C_DateAndTime.GetCalendarTimeFromEpoch(epoch)
     if not readableTable(calendar) or canaccesstable(calendar) ~= true then return nil end
 
@@ -173,43 +195,45 @@ local function readTimestamp()
     local day = readableValue("number", calendar.monthDay)
     local hour = readableValue("number", calendar.hour)
     local minute = readableValue("number", calendar.minute)
-    local stamp = inventory.calendarStamp(year, month, day, hour, minute)
-    if stamp then return epoch, stamp end
+    return inventory.calendarStamp(year, month, day, hour, minute)
 end
 
 local function captureInventory()
-    local region = readRegion()
-    local guid = readableValue("string", UnitGUID("player"))
-    local name = readableValue("string", UnitName("player"))
-    local realm = readableValue("string", GetRealmName())
-    if not region or not inventory.isPlayerGUID(guid) or not name or name == ""
-        or not realm or realm == "" then
-        return nil
-    end
+    local checked, region = pcall(readRegion)
+    if not checked or not region then return nil, "I01" end
+    local guid = captureValue("string", UnitGUID, "player")
+    if not inventory.isPlayerGUID(guid) then return nil, "I02" end
+    local name = captureValue("string", UnitName, "player")
+    if not name or name == "" then return nil, "I03" end
+    local realm = captureValue("string", GetRealmName)
+    if not realm or realm == "" then return nil, "I04" end
 
-    local items, complete = {}, true
-    scanBags(function(_, _, itemName, count, id)
+    local items, failure = {}
+    scanBags(function(_, _, itemName, count, id, reason)
         if not itemName or not inventory.isInteger(count, 1) then
-            complete = false
+            failure = failure or reason or "B05"
             return
         end
         local previous = items[id]
         local total = (previous and previous.count or 0) + count
         if not inventory.isInteger(total, 1) then
-            complete = false
+            failure = failure or "S02"
             return
         end
         local label = previous and previous.name < itemName and previous.name or itemName
         items[id] = { name = label, count = total }
     end, true)
-    if not complete then return nil end
+    if failure then return nil, failure end
 
-    local epoch, stamp = readTimestamp()
-    if epoch and inventory.save(region, guid, {
+    local epoch = captureValue("number", GetServerTime)
+    if not inventory.isInteger(epoch, 1) then return nil, "T01" end
+    local converted, stamp = pcall(readCalendarStamp, epoch)
+    if not converted or not stamp then return nil, "T02" end
+    local saved, reason = inventory.save(region, guid, {
         name = name, realm = realm, epoch = epoch, stamp = stamp, items = items
-    }) then
-        return region, guid
-    end
+    })
+    if not saved then return nil, reason end
+    return region, guid
 end
 
 local function renderBagPage()
@@ -429,7 +453,8 @@ function ForeverAssistantUI.SaveInventory()
         renderSaved("character")
         window.InventoryStatus:SetText("Vollständiger Taschenstand übernommen.")
     else
-        window.InventoryStatus:SetText("Erfassung unvollständig oder Speicher gesperrt. Letzter Stand bleibt erhalten.")
+        local code = checked and captureErrors[guid] and guid or "X01"
+        window.InventoryStatus:SetText(("%s · %s. Letzter Stand bleibt erhalten."):format(code, captureErrors[code]))
     end
 end
 

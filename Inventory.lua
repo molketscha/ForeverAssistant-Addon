@@ -83,16 +83,18 @@ end
 
 function inventory.save(region, guid, snapshot)
     local store = readStore()
-    if not store or not inventory.isInteger(region, 1) or not inventory.isPlayerGUID(guid)
-        or not validSnapshot(snapshot) then
-        return false
+    if not store then
+        return false, "S01"
+    end
+    if not inventory.isInteger(region, 1) or not inventory.isPlayerGUID(guid) or not validSnapshot(snapshot) then
+        return false, "S02"
     end
 
     local characters = store.regions[region]
     if characters then
         local previous = characters[guid]
         if previous and previous.epoch > snapshot.epoch then
-            return false
+            return false, "S03"
         end
         characters[guid] = snapshot
     else
