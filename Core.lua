@@ -10,7 +10,6 @@ local captureErrors = {
     I01 = "Spielregion nicht verfügbar",
     I02 = "Charakterschlüssel nicht verfügbar",
     I03 = "Charaktername nicht verfügbar",
-    I04 = "Realmbezeichnung nicht verfügbar",
     B01 = "Taschenschnittstelle oder Schutzprüfung fehlt",
     B02 = "Taschenkapazität nicht verfügbar",
     B03 = "Freiplatzanzahl nicht verfügbar",
@@ -205,8 +204,7 @@ local function captureInventory()
     if not inventory.isPlayerGUID(guid) then return nil, "I02" end
     local name = captureValue("string", UnitName, "player")
     if not name or name == "" then return nil, "I03" end
-    local realm = captureValue("string", GetRealmName)
-    if not realm or realm == "" then return nil, "I04" end
+    local realm = inventory.realmLabel(captureValue("string", GetRealmName))
 
     local items, failure = {}
     scanBags(function(_, _, itemName, count, id, reason)

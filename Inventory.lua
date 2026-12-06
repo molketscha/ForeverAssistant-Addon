@@ -18,6 +18,11 @@ local function validText(value)
     return type(value) == "string" and value ~= "" and #value <= 512
 end
 
+function inventory.realmLabel(readableRealm)
+    if validText(readableRealm) then return readableRealm end
+    return "Realm unbekannt"
+end
+
 function inventory.plainText(value)
     return (value:gsub("|", "||"):gsub("%c", " "))
 end
