@@ -1,223 +1,248 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Frame name="ForeverAssistantWindow" parent="UIParent" frameStrata="DIALOG"
            hidden="true" protected="false">
-        <Size x="540" y="578"/>
-        <Anchors>
-            <Anchor point="CENTER"/>
-        </Anchors>
+        <Size x="520" y="552"/>
+        <Anchors><Anchor point="CENTER"/></Anchors>
         <Layers>
             <Layer level="BACKGROUND">
-                <Texture setAllPoints="true">
-                    <Color r="0.08" g="0.09" b="0.12" a="0.98"/>
+                <Texture setAllPoints="true"><Color r="0.055" g="0.061" b="0.071" a="0.98"/></Texture>
+                <Texture>
+                    <Size x="520" y="45"/>
+                    <Anchors><Anchor point="TOPLEFT" x="0" y="-0"/></Anchors>
+                    <Color r="0.09" g="0.102" b="0.119" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="2"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-44"/></Anchors>
+                    <Color r="0.58" g="0.4" b="0.23" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="50"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-53"/></Anchors>
+                    <Color r="0.09" g="0.102" b="0.119" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="43"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-177"/></Anchors>
+                    <Color r="0.125" g="0.105" b="0.087" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="2" y="43"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-177"/></Anchors>
+                    <Color r="0.58" g="0.4" b="0.23" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="42"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-225"/></Anchors>
+                    <Color r="0.09" g="0.102" b="0.119" a="1"/>
+                </Texture>
+            </Layer>
+            <Layer level="BORDER">
+                <!-- Each of the six slots leaves room for two lines of item text. -->
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-269"/></Anchors>
+                    <Color r="0.107" g="0.12" b="0.143" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-299"/></Anchors>
+                    <Color r="0.083" g="0.095" b="0.113" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-329"/></Anchors>
+                    <Color r="0.107" g="0.12" b="0.143" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-359"/></Anchors>
+                    <Color r="0.083" g="0.095" b="0.113" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-389"/></Anchors>
+                    <Color r="0.107" g="0.12" b="0.143" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="30"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-419"/></Anchors>
+                    <Color r="0.083" g="0.095" b="0.113" a="1"/>
+                </Texture>
+                <Texture>
+                    <Size x="488" y="1"/>
+                    <Anchors><Anchor point="TOPLEFT" x="16" y="-455"/></Anchors>
+                    <Color r="0.58" g="0.4" b="0.23" a="1"/>
                 </Texture>
             </Layer>
             <Layer level="ARTWORK">
-                <FontString inherits="GameFontNormalLarge" text="ForeverAssistant">
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-16"/>
-                    </Anchors>
+                <FontString inherits="GameFontNormalLarge" justifyH="LEFT" text="ForeverAssistant">
+                    <Size x="360" y="26"/>
+                    <Anchors><Anchor point="TOPLEFT" x="18" y="-10"/></Anchors>
+                    <Color r="0.89" g="0.71" b="0.5" a="1"/>
                 </FontString>
                 <FontString parentKey="Character" inherits="GameFontHighlight" justifyH="LEFT"
-                            maxLines="2">
-                    <Size x="328" y="40"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-48"/>
-                    </Anchors>
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="296" y="36"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-61"/></Anchors>
                 </FontString>
-                <FontString parentKey="BagUsage" inherits="GameFontHighlight">
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-101"/>
-                    </Anchors>
+                <FontString parentKey="BagUsage" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="164" y="29"/>
+                    <Anchors><Anchor point="TOPLEFT" x="330" y="-68"/></Anchors>
+                    <Color r="0.74" g="0.78" b="0.85" a="1"/>
                 </FontString>
-                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT"
-                            text="Suche in gespeicherten Ständen: /foreverassistant suche Name oder #ID">
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-166"/>
-                    </Anchors>
+                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT" text="Suche: /foreverassistant suche Name oder #ID">
+                    <Size x="484" y="15"/>
+                    <Anchors><Anchor point="TOPLEFT" x="18" y="-144"/></Anchors>
+                    <Color r="0.74" g="0.78" b="0.85" a="1"/>
                 </FontString>
-                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT"
-                            text="Gespeicherter Stückpreis: /foreverassistant preis #ID">
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-177"/>
-                    </Anchors>
+                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT" text="Stückpreis: /foreverassistant preis #ID">
+                    <Size x="484" y="15"/>
+                    <Anchors><Anchor point="TOPLEFT" x="18" y="-159"/></Anchors>
+                    <Color r="0.74" g="0.78" b="0.85" a="1"/>
                 </FontString>
-                <FontString parentKey="InventoryStatus" inherits="GameFontHighlightSmall" justifyH="LEFT"
-                            justifyV="TOP" maxLines="2">
-                    <Size x="508" y="27"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-190"/>
-                    </Anchors>
+                <FontString parentKey="InventoryStatus" inherits="GameFontHighlight" justifyH="LEFT"
+                            justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
+                    <Size x="468" y="32"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-184"/></Anchors>
                 </FontString>
                 <FontString parentKey="InventoryTitle" inherits="GameFontNormal" justifyH="LEFT"
-                            justifyV="TOP" maxLines="2" bytes="0">
-                    <Size x="508" y="36"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-225"/>
-                    </Anchors>
+                            justifyV="TOP" maxLines="3" nonspacewrap="true" bytes="0">
+                    <Size x="468" y="36"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-229"/></Anchors>
+                    <Color r="0.89" g="0.71" b="0.5" a="1"/>
                 </FontString>
                 <FontString parentKey="BagRow1" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-276"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-271"/></Anchors>
                 </FontString>
                 <FontString parentKey="BagRow2" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-307"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-301"/></Anchors>
                 </FontString>
                 <FontString parentKey="BagRow3" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-338"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-331"/></Anchors>
                 </FontString>
                 <FontString parentKey="BagRow4" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-369"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-361"/></Anchors>
                 </FontString>
                 <FontString parentKey="BagRow5" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-400"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-391"/></Anchors>
                 </FontString>
                 <FontString parentKey="BagRow6" inherits="GameFontHighlight" justifyH="LEFT"
                             justifyV="TOP" maxLines="2" nonspacewrap="true" bytes="0">
-                    <Size x="508" y="28"/>
-                    <Anchors>
-                        <Anchor point="TOPLEFT" x="16" y="-431"/>
-                    </Anchors>
+                    <Size x="468" y="27"/>
+                    <Anchors><Anchor point="TOPLEFT" x="26" y="-421"/></Anchors>
                 </FontString>
-                <FontString parentKey="BagPage" inherits="GameFontHighlight">
-                    <Anchors>
-                        <Anchor point="BOTTOM" x="0" y="93"/>
-                    </Anchors>
+                <FontString parentKey="BagPage" inherits="GameFontHighlight" justifyH="CENTER">
+                    <Size x="220" y="26"/>
+                    <Anchors><Anchor point="TOPLEFT" x="150" y="-463"/></Anchors>
+                    <Color r="0.74" g="0.78" b="0.85" a="1"/>
                 </FontString>
             </Layer>
         </Layers>
         <Frames>
             <Frame parentKey="Help" hidden="true" protected="false">
-                <Size x="328" y="22"/>
-                <Anchors>
-                    <Anchor point="BOTTOMLEFT" x="16" y="42"/>
-                </Anchors>
+                <Size x="488" y="18"/>
+                <Anchors><Anchor point="TOPLEFT" x="16" y="-493"/></Anchors>
                 <Layers>
                     <Layer level="ARTWORK">
-                        <FontString inherits="GameFontHighlight" text="Die Hinweisanzeige ist eine lokale Einstellung.">
-                            <Anchors>
-                                <Anchor point="LEFT"/>
-                            </Anchors>
+                        <FontString inherits="GameFontHighlightSmall" text="Die Hinweisanzeige ist eine lokale Einstellung.">
+                            <Anchors><Anchor point="LEFT"/></Anchors>
+                            <Color r="0.74" g="0.78" b="0.85" a="1"/>
                         </FontString>
                     </Layer>
                 </Layers>
             </Frame>
             <Button text="Live" protected="false">
-                <Size x="104" y="26"/>
-                <Anchors>
-                    <Anchor point="TOPLEFT" x="16" y="-132"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Size x="76" y="26"/>
+                <Anchors><Anchor point="TOPLEFT" x="16" y="-111"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.ShowLiveInventory()</OnClick>
-                </Scripts>
-            </Button>
-            <Button text="Stand speichern" protected="false">
-                <Size x="122" y="26"/>
-                <Anchors>
-                    <Anchor point="TOPLEFT" x="133" y="-132"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
-                <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.SaveInventory()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.ShowLiveInventory()</OnClick></Scripts>
             </Button>
             <Button text="Charakter wechseln" protected="false">
-                <Size x="143" y="26"/>
-                <Anchors>
-                    <Anchor point="TOPLEFT" x="263" y="-132"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Size x="142" y="26"/>
+                <Anchors><Anchor point="TOPLEFT" x="98" y="-111"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.NextInventoryCharacter()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.NextInventoryCharacter()</OnClick></Scripts>
             </Button>
             <Button text="Gesamt" protected="false">
-                <Size x="106" y="26"/>
-                <Anchors>
-                    <Anchor point="TOPLEFT" x="418" y="-132"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Size x="82" y="26"/>
+                <Anchors><Anchor point="TOPLEFT" x="246" y="-111"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.ShowInventoryTotals()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.ShowInventoryTotals()</OnClick></Scripts>
+            </Button>
+            <Button text="Stand speichern" protected="false">
+                <Size x="136" y="26"/>
+                <Anchors><Anchor point="TOPLEFT" x="368" y="-111"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
+                <HighlightFont style="GameFontHighlight"/>
+                <NormalTexture setAllPoints="true"><Color r="0.25" g="0.182" b="0.12" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.SaveInventory()</OnClick></Scripts>
             </Button>
             <Button text="Zurück" protected="false">
                 <Size x="110" y="26"/>
-                <Anchors>
-                    <Anchor point="BOTTOMLEFT" x="16" y="80"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Anchors><Anchor point="TOPLEFT" x="16" y="-463"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.PreviousBagPage()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.PreviousBagPage()</OnClick></Scripts>
             </Button>
             <Button text="Weiter" protected="false">
                 <Size x="110" y="26"/>
-                <Anchors>
-                    <Anchor point="BOTTOMRIGHT" x="-16" y="80"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Anchors><Anchor point="TOPLEFT" x="394" y="-463"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.NextBagPage()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.NextBagPage()</OnClick></Scripts>
             </Button>
             <Button text="Hinweis anzeigen" protected="false">
                 <Size x="146" y="26"/>
-                <Anchors>
-                    <Anchor point="BOTTOMLEFT" x="16" y="16"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Anchors><Anchor point="TOPLEFT" x="16" y="-516"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.ShowHelp()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.ShowHelp()</OnClick></Scripts>
             </Button>
             <Button text="Hinweis ausblenden" protected="false">
                 <Size x="158" y="26"/>
-                <Anchors>
-                    <Anchor point="BOTTOMRIGHT" x="-16" y="16"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Anchors><Anchor point="TOPLEFT" x="346" y="-516"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.HideHelp()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.HideHelp()</OnClick></Scripts>
             </Button>
             <Button text="Schließen" protected="false">
-                <Size x="80" y="24"/>
-                <Anchors>
-                    <Anchor point="TOPRIGHT" x="-16" y="-12"/>
-                </Anchors>
-                <NormalFont style="GameFontNormal"/>
+                <Size x="88" y="26"/>
+                <Anchors><Anchor point="TOPLEFT" x="416" y="-9"/></Anchors>
+                <NormalFont style="GameFontHighlight"/>
                 <HighlightFont style="GameFontHighlight"/>
-                <Scripts>
-                    <OnClick>ForeverAssistantUI.Close()</OnClick>
-                </Scripts>
+                <NormalTexture setAllPoints="true"><Color r="0.14" g="0.158" b="0.185" a="1"/></NormalTexture>
+                <HighlightTexture setAllPoints="true"><Color r="0.26" g="0.205" b="0.15" a="1"/></HighlightTexture>
+                <Scripts><OnClick>ForeverAssistantUI.Close()</OnClick></Scripts>
             </Button>
         </Frames>
         <Scripts>

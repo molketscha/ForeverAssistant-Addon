@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: ForeverAssistant
 ## Notes: Charakterübersicht und lokale Taschenbestände für World of Warcraft: Forever.
-## Version: 0.1.0-dev.8
+## Version: 0.1.0-dev.9
 ## SavedVariables: ForeverAssistantSettings, ForeverAssistantInventory
 
 Inventory.lua
