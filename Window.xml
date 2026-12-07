@@ -35,6 +35,12 @@
                         <Anchor point="TOPLEFT" x="16" y="-166"/>
                     </Anchors>
                 </FontString>
+                <FontString inherits="GameFontHighlightSmall" justifyH="LEFT"
+                            text="Gespeicherter Stückpreis: /foreverassistant preis #ID">
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="16" y="-177"/>
+                    </Anchors>
+                </FontString>
                 <FontString parentKey="InventoryStatus" inherits="GameFontHighlightSmall" justifyH="LEFT"
                             justifyV="TOP" maxLines="2">
                     <Size x="508" y="27"/>

@@ -345,6 +345,63 @@ local function openWindow()
     window:Show()
 end
 
+local function openSavedWindow()
+    if bagRows then return end
+    local settings = getSettings()
+    showHelp(not settings or settings.showHelp ~= false)
+    window.Character:SetText("Aktuelle Charakterübersicht über „Live“")
+    window.BagUsage:SetText("")
+    window.InventoryStatus:SetText("")
+    window:Show()
+end
+
+local function readableField(parent, field, expectedType)
+    if readableTable(parent) and canaccesstable(parent) == true then
+        return readableValue(expectedType, parent[field])
+    end
+end
+
+local function readAuctionatorPrice(id)
+    local isLoaded = readableField(C_AddOns, "IsAddOnLoaded", "function")
+    local metadata = readableField(C_AddOns, "GetAddOnMetadata", "function")
+    if not isLoaded or not metadata then return end
+
+    local _, loaded = isLoaded("Auctionator")
+    if readableValue("boolean", loaded) ~= true
+        or readableValue("string", metadata("Auctionator", "Version")) ~= "358" then
+        return
+    end
+
+    local api = readableField(Auctionator, "API", "table")
+    local version = readableField(api, "v1", "table")
+    local getPrice = readableField(version, "GetAuctionPriceByItemID", "function")
+    if not getPrice then return end
+
+    local price = readableValue("number", getPrice("ForeverAssistant", id))
+    if inventory.isInteger(price, 1) then return price end
+end
+
+local function lookupSavedPrice(query)
+    local id = tonumber(query:match("^#(%d+)%s*$") or "")
+    if not inventory.isInteger(id, 1) then
+        return "Preisabfrage: /foreverassistant preis #Basis-ID"
+    end
+
+    local region = readRegion()
+    local characters = region and inventory.characters(region)
+    if not characters then return "Gespeicherte Taschenbestände nicht verfügbar." end
+    for _, character in ipairs(characters) do
+        if character.snapshot.items[id] then
+            local ok, price = pcall(readAuctionatorPrice, id)
+            if ok and price then
+                return ("Auctionator · gespeicherter Stückpreis für #%.0f: %.0f Kupfer · Alter unbekannt"):format(id, price)
+            end
+            return "Gespeicherter Auctionator-Stückpreis nicht verfügbar."
+        end
+    end
+    return "Diese Basis-ID ist in den gespeicherten Taschen der aktuellen Region nicht vorhanden."
+end
+
 local function handleSlash(...)
     if InCombatLockdown() then return end
     if select("#", ...) == 0 then
@@ -358,16 +415,16 @@ local function handleSlash(...)
     elseif #text <= 192 then
         local command, query = text:match("^(%S+)%s*(.*)$")
         if command == "suche" then
-            if not bagRows then
-                local settings = getSettings()
-                showHelp(not settings or settings.showHelp ~= false)
-                window.Character:SetText("Aktuelle Charakterübersicht über „Live“")
-                window.BagUsage:SetText("")
-                window.InventoryStatus:SetText("")
-                window:Show()
-            end
+            openSavedWindow()
             search = inventory.query(query)
             renderSaved(view == "character" and view or "total")
+        elseif command == "preis" then
+            if not bagRows then
+                openSavedWindow()
+                renderSaved("total")
+            end
+            local ok, status = pcall(lookupSavedPrice, query)
+            window.InventoryStatus:SetText(ok and status or "Gespeicherter Auctionator-Stückpreis nicht verfügbar.")
         end
     end
 end
