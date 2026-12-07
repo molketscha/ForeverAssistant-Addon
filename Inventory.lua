@@ -4,6 +4,9 @@ addon.inventory = inventory
 
 local schemaVersion = 1
 local maxInteger = 9007199254740991
+local earliestPlausibleEpoch = 1793491200
+local latestPlausibleEpoch = 4102444800
+local maxCalendarDelta = 86400
 
 function inventory.isInteger(value, minimum, maximum)
     return type(value) == "number" and value >= minimum and value <= (maximum or maxInteger)
@@ -43,16 +46,53 @@ function inventory.calendarStamp(year, month, day, hour, minute)
     end
 end
 
-local function validStamp(stamp)
+local function stampParts(stamp)
     if type(stamp) ~= "string" then return false end
     local day, month, year, hour, minute = stamp:match("^(%d%d)%.(%d%d)%.(%d%d%d%d) (%d%d):(%d%d)$")
-    return inventory.calendarStamp(tonumber(year), tonumber(month), tonumber(day),
-        tonumber(hour), tonumber(minute)) ~= nil
+    if not day then return nil end
+    return tonumber(year), tonumber(month), tonumber(day), tonumber(hour), tonumber(minute)
 end
 
-local function validSnapshot(snapshot)
+local function calendarSeconds(year, month, day, hour, minute)
+    local stamp = inventory.calendarStamp(year, month, day, hour, minute)
+    if not stamp then return nil end
+    local daysBeforeYear = year - 1
+    local days = daysBeforeYear * 365 + math.floor(daysBeforeYear / 4)
+        - math.floor(daysBeforeYear / 100) + math.floor(daysBeforeYear / 400)
+    for index = 1, month - 1 do
+        days = days + daysPerMonth[index]
+        if index == 2 and year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0) then
+            days = days + 1
+        end
+    end
+    days = days + day - 1
+    return ((days * 24 + hour) * 60 + minute) * 60 - 62135596800
+end
+
+function inventory.isEpochInRange(epoch)
+    return inventory.isInteger(epoch, earliestPlausibleEpoch, latestPlausibleEpoch - 1)
+end
+
+function inventory.isPlausibleTime(epoch, year, month, day, hour, minute)
+    if not inventory.isEpochInRange(epoch) then return false end
+    local calendar = calendarSeconds(year, month, day, hour, minute)
+    return calendar ~= nil and math.abs(calendar - epoch) <= maxCalendarDelta
+end
+
+local function snapshotTime(snapshot)
+    local year, month, day, hour, minute = stampParts(snapshot.stamp)
+    if not year or not inventory.isPlausibleTime(snapshot.epoch, year, month, day, hour, minute) then
+        return nil
+    end
+    return snapshot.epoch
+end
+
+function inventory.hasValidTime(snapshot)
+    return type(snapshot) == "table" and snapshotTime(snapshot) ~= nil
+end
+
+local function validSnapshotContents(snapshot)
     if type(snapshot) ~= "table" or not validText(snapshot.name) or not validText(snapshot.realm)
-        or not inventory.isInteger(snapshot.epoch, 1) or not validStamp(snapshot.stamp)
         or type(snapshot.items) ~= "table" then
         return false
     end
@@ -78,7 +118,7 @@ local function readStore()
             return nil
         end
         for guid, snapshot in pairs(characters) do
-            if not inventory.isPlayerGUID(guid) or not validSnapshot(snapshot) then
+            if not inventory.isPlayerGUID(guid) or not validSnapshotContents(snapshot) then
                 return nil
             end
         end
@@ -91,14 +131,16 @@ function inventory.save(region, guid, snapshot)
     if not store then
         return false, "S01"
     end
-    if not inventory.isInteger(region, 1) or not inventory.isPlayerGUID(guid) or not validSnapshot(snapshot) then
+    if not inventory.isInteger(region, 1) or not inventory.isPlayerGUID(guid)
+        or not validSnapshotContents(snapshot) or not inventory.hasValidTime(snapshot) then
         return false, "S02"
     end
 
     local characters = store.regions[region]
     if characters then
         local previous = characters[guid]
-        if previous and previous.epoch > snapshot.epoch then
+        local previousEpoch = previous and snapshotTime(previous)
+        if previousEpoch and previousEpoch > snapshot.epoch then
             return false, "S03"
         end
         characters[guid] = snapshot
@@ -129,25 +171,30 @@ function inventory.characters(region)
 end
 
 function inventory.totals(characters)
-    local items, oldest, newest = {}
+    local items, oldest, newest, unknownTimeCount = {}, nil, nil, 0
     for _, character in ipairs(characters) do
         local snapshot = character.snapshot
-        if not oldest or snapshot.epoch < oldest.epoch then oldest = snapshot end
-        if not newest or snapshot.epoch > newest.epoch then newest = snapshot end
+        local epoch = snapshotTime(snapshot)
+        if epoch then
+            if not oldest or epoch < oldest.epoch then oldest = snapshot end
+            if not newest or epoch > newest.epoch then newest = snapshot end
+        else
+            unknownTimeCount = unknownTimeCount + 1
+        end
         for id, item in pairs(snapshot.items) do
             local total = items[id]
             local count = (total and total.count or 0) + item.count
             if not inventory.isInteger(count, 1) then
                 return nil
             end
-            if not total or snapshot.epoch > total.epoch then
-                items[id] = { name = item.name, count = count, epoch = snapshot.epoch }
+            if not total or (epoch and (not total.epoch or epoch > total.epoch)) then
+                items[id] = { name = item.name, count = count, epoch = epoch }
             else
                 total.count = count
             end
         end
     end
-    return items, oldest, newest
+    return items, oldest, newest, unknownTimeCount
 end
 
 local function lower(value)

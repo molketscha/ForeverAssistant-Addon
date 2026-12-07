@@ -186,14 +186,15 @@ local function readRegion()
 end
 
 local function readCalendarStamp(epoch)
-    local calendar = C_DateAndTime.GetCalendarTimeFromEpoch(epoch)
+    local calendar = date("*t", epoch)
     if not readableTable(calendar) or canaccesstable(calendar) ~= true then return nil end
 
     local year = readableValue("number", calendar.year)
     local month = readableValue("number", calendar.month)
-    local day = readableValue("number", calendar.monthDay)
+    local day = readableValue("number", calendar.day)
     local hour = readableValue("number", calendar.hour)
-    local minute = readableValue("number", calendar.minute)
+    local minute = readableValue("number", calendar.min)
+    if not inventory.isPlausibleTime(epoch, year, month, day, hour, minute) then return nil end
     return inventory.calendarStamp(year, month, day, hour, minute)
 end
 
@@ -223,8 +224,8 @@ local function captureInventory()
     end, true)
     if failure then return nil, failure end
 
-    local epoch = captureValue("number", GetServerTime)
-    if not inventory.isInteger(epoch, 1) then return nil, "T01" end
+    local epoch = captureValue("number", time)
+    if not inventory.isEpochInRange(epoch) then return nil, "T01" end
     local converted, stamp = pcall(readCalendarStamp, epoch)
     if not converted or not stamp then return nil, "T02" end
     local saved, reason = inventory.save(region, guid, {
@@ -267,11 +268,17 @@ local function renderSaved(mode, advance)
     local items, title
     if mode == "total" then
         local oldest, newest
-        items, oldest, newest = inventory.totals(characters)
+        local unknownTimeCount
+        items, oldest, newest, unknownTimeCount = inventory.totals(characters)
         title = ("Gespeicherte Summe · %d Charaktere"):format(#characters)
         if items then
-            local dates = oldest.stamp == newest.stamp and newest.stamp or oldest.stamp .. " bis " .. newest.stamp
-            title = title .. "\nErfasst: " .. dates
+            local dates = oldest and (oldest.stamp == newest.stamp and newest.stamp
+                or oldest.stamp .. " bis " .. newest.stamp) or nil
+            title = title .. "\nErfasst: " .. (dates or "Zeit unbekannt")
+            if unknownTimeCount > 0 then
+                title = title .. (dates and (" · %d ohne Zeit"):format(unknownTimeCount)
+                    or (" (%d Stände)"):format(unknownTimeCount))
+            end
         end
     else
         local index = 1
@@ -285,8 +292,9 @@ local function renderSaved(mode, advance)
         selectedCharacter = character.guid
         local snapshot = character.snapshot
         items = snapshot.items
+        local stamp = inventory.hasValidTime(snapshot) and snapshot.stamp or "Zeit unbekannt"
         title = ("%d/%d · %s (%s)\nErfasst: %s"):format(index, #characters,
-            inventory.plainText(snapshot.name), inventory.plainText(snapshot.realm), snapshot.stamp)
+            inventory.plainText(snapshot.name), inventory.plainText(snapshot.realm), stamp)
     end
     if search ~= "" then
         title = title .. " · Suche aktiv"
